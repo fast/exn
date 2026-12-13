@@ -15,7 +15,6 @@
 use alloc::boxed::Box;
 use alloc::string::String;
 use alloc::string::ToString;
-use alloc::vec;
 use alloc::vec::Vec;
 use core::error::Error;
 use core::fmt;
@@ -101,16 +100,15 @@ impl<E: Error + Send + Sync + 'static> Exn<E> {
 
         impl Error for SourceError {}
 
-        fn walk(error: &dyn Error, location: &'static Location<'static>) -> Vec<Frame> {
+        fn walk(error: &dyn Error, location: &'static Location<'static>) -> Children {
             if let Some(source) = error.source() {
-                let children = vec![Frame {
+                Children::Single(Box::new(Frame {
                     error: Box::new(SourceError(source.to_string())),
                     location,
                     children: walk(source, location),
-                }];
-                children
+                }))
             } else {
-                vec![]
+                Children::Empty
             }
         }
 
@@ -134,7 +132,7 @@ impl<E: Error + Send + Sync + 'static + ?Sized> Exn<E> {
     #[track_caller]
     pub fn raise<T: Error + Send + Sync + 'static>(self, err: T) -> Exn<T> {
         let mut new_exn = Exn::new(err);
-        new_exn.frame.children.push(*self.frame);
+        new_exn.frame.children.push(self.frame, (0, Some(0)));
         new_exn
     }
 
@@ -152,9 +150,10 @@ impl<I: Iterator> IteratorExt for I {
         I::Item: Into<Exn>,
     {
         let mut new_exn = Exn::new(parent);
-        for item in self {
+        let mut iter = self;
+        while let Some(item) = iter.next() {
             let child: Exn = item.into();
-            new_exn.frame.children.push(*child.frame);
+            new_exn.frame.children.push(child.frame, iter.size_hint());
         }
         new_exn
     }
@@ -189,7 +188,43 @@ pub struct Frame {
     /// The source code location where this exception frame was created.
     location: &'static Location<'static>,
     /// Child exception frames that provide additional context or source errors.
-    children: Vec<Frame>,
+    children: Children,
+}
+
+enum Children {
+    Empty,
+    Single(Box<Frame>),
+    Many(Vec<Frame>),
+}
+
+impl Children {
+    fn as_slice(&self) -> &[Frame] {
+        match self {
+            Self::Empty => &[],
+            Self::Single(child) => core::slice::from_ref(child),
+            Self::Many(children) => children,
+        }
+    }
+
+    fn push(&mut self, child: Box<Frame>, remaining: (usize, Option<usize>)) {
+        match self {
+            Self::Empty => *self = Self::Single(child),
+            Self::Many(children) => children.push(*child),
+            Self::Single(_) => {
+                let Self::Single(first) = core::mem::replace(self, Self::Empty) else {
+                    unreachable!()
+                };
+                let mut children = match remaining {
+                    (0, Some(0)) => Vec::with_capacity(2),
+                    (0, _) => Vec::new(),
+                    (lower, _) => Vec::with_capacity(lower.saturating_add(2)),
+                };
+                children.push(*first);
+                children.push(*child);
+                *self = Self::Many(children);
+            }
+        }
+    }
 }
 
 impl Frame {
@@ -205,13 +240,13 @@ impl Frame {
 
     /// Returns a slice of the children of the exception.
     pub fn children(&self) -> &[Frame] {
-        &self.children
+        self.children.as_slice()
     }
 }
 
 impl Error for Frame {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
-        self.children
+        self.children()
             .first()
             .map(|child| child as &(dyn Error + 'static))
     }

@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use alloc::format;
+use alloc::string::String;
 use core::error::Error;
 use core::fmt;
 
@@ -21,17 +21,22 @@ use crate::Frame;
 
 impl<E: Error + Send + Sync + 'static + ?Sized> fmt::Debug for Exn<E> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write_exn(f, self.frame(), 0, "")
+        write_exn(f, self.frame(), 0, &mut String::new())
     }
 }
 
 impl fmt::Debug for Frame {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write_exn(f, self, 0, "")
+        write_exn(f, self, 0, &mut String::new())
     }
 }
 
-fn write_exn(f: &mut fmt::Formatter<'_>, frame: &Frame, level: usize, prefix: &str) -> fmt::Result {
+fn write_exn(
+    f: &mut fmt::Formatter<'_>,
+    frame: &Frame,
+    level: usize,
+    prefix: &mut String,
+) -> fmt::Result {
     write!(f, "{}", frame.error())?;
 
     let location = frame.location();
@@ -58,10 +63,14 @@ fn write_exn(f: &mut fmt::Formatter<'_>, frame: &Frame, level: usize, prefix: &s
 
         if is_linear {
             write_exn(f, child, 0, prefix)?;
-        } else if i < children_len - 1 {
-            write_exn(f, child, level + 1, &format!("{}|   ", prefix))?;
+        } else if child_child_len == 0 {
+            write_exn(f, child, level + 1, prefix)?;
         } else {
-            write_exn(f, child, level + 1, &format!("{}    ", prefix))?;
+            let prev_len = prefix.len();
+            prefix.push_str(if i < children_len - 1 { "|   " } else { "    " });
+            let result = write_exn(f, child, level + 1, prefix);
+            prefix.truncate(prev_len);
+            result?;
         }
     }
 

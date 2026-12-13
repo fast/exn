@@ -4,6 +4,10 @@ All significant changes to this project will be documented in this file.
 
 ## Unreleased
 
+### Improvements
+
+* Avoid intermediate `Vec` allocations for single-child frames and reuse the indentation buffer during `Debug` formatting.
+
 ## v0.4.0 (2026-12-13)
 
 ### Breaking Changes

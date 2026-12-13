@@ -126,4 +126,34 @@ fn iterator_ext() {
 
     let err = core::iter::empty::<Error>().raise(Error("parent"));
     assert!(err.frame().children().is_empty());
+
+    let err = [Error("only")].into_iter().raise(Error("parent"));
+    let children = err.frame().children();
+    assert_eq!(children.len(), 1);
+    assert_eq!(children[0].error().to_string(), "only");
+    assert_eq!(children[0].location().file(), file!());
+    assert_eq!(children[0].location(), err.frame().location());
+}
+
+#[test]
+fn raise_with_parent_source() {
+    let err = Error("child")
+        .raise()
+        .raise(ErrorWithSource("parent", Error("source")));
+    let children = err.frame().children();
+    assert_eq!(children.len(), 2);
+    assert_eq!(children[0].error().to_string(), "source");
+    assert_eq!(children[1].error().to_string(), "child");
+}
+
+#[test]
+fn iterator_raise_with_parent_source() {
+    let err = [Error("first"), Error("second")]
+        .into_iter()
+        .raise(ErrorWithSource("parent", Error("source")));
+    let children = err.frame().children();
+    assert_eq!(children.len(), 3);
+    assert_eq!(children[0].error().to_string(), "source");
+    assert_eq!(children[1].error().to_string(), "first");
+    assert_eq!(children[2].error().to_string(), "second");
 }
