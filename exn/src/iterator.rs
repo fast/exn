@@ -18,7 +18,7 @@ use crate::Exn;
 
 /// An extension trait for iterators of errors or exceptions.
 pub trait IteratorExt: Iterator {
-    /// Raise a new parent exception over every exception in this iterator.
+    /// Raises a new parent exception over every exception in this iterator.
     ///
     /// Each item, whether an error or an existing [`Exn`], is converted into a type-erased `Exn`
     /// and becomes a direct child of the new exception in iteration order. An empty iterator

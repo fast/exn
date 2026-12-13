@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-//! A context-aware concrete Error type built on `core::error::Error`
+//! A context-aware concrete Error type built on `core::error::Error`.
 //!
 //! # Examples
 //!

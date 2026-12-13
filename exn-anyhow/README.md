@@ -12,7 +12,7 @@
 [docs-url]: https://docs.rs/exn-anyhow
 [msrv-badge]: https://img.shields.io/badge/MSRV-1.85-green?logo=rust
 [license-badge]: https://img.shields.io/crates/l/exn-anyhow
-[license-url]: https://github.com/fast/exn/blob/main/LICENSE
+[license-url]: LICENSE
 [actions-badge]: https://github.com/fast/exn/workflows/CI/badge.svg
 [actions-url]:https://github.com/fast/exn/actions?query=workflow%3ACI
 
@@ -20,7 +20,7 @@
 
 `exn-anyhow` provides explicit boundary conversion helpers:
 
-- `exn_anyhow::into_anyhow`: `exn::Exn<E>` -> `anyhow::Error`
+- `exn_anyhow::into_anyhow`: `exn::Exn<E>` (including bare `exn::Exn`) -> `anyhow::Error`
 - `exn_anyhow::from_anyhow`: `anyhow::Error` -> `exn::Exn<exn_anyhow::AnyhowError>`
 
 Recommended usage is explicit error conversion at API boundaries via `map_err`:
@@ -35,7 +35,7 @@ let anyhow_result = exn_result.map_err(into_anyhow);
 
 ## Documentation
 
-Read the online documents at https://docs.rs/exn-anyhow.
+Read the [API documentation](https://docs.rs/exn-anyhow).
 
 ## Examples
 

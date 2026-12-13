@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-//! # Anyhow Interoperate Example - Converting `anyhow::Result<_>` into `exn::Result<_>`
+//! # Anyhow Interop Example - Converting `anyhow::Result<_>` into `exn::Result<_>`
 //!
 //! This example shows a common pattern:
 //! - Legacy code returns `anyhow::Result<T>`.

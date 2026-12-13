@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-//! # std::error::Error Interoperate Example - Returning `Result<_, Box<dyn std::error::Error>>`
+//! # `std::error::Error` Interop Example - Returning `Result<_, Box<dyn std::error::Error>>`
 //!
 //! This example shows a common pattern:
 //! - Using `exn::Result<T, E>` internally.

@@ -71,7 +71,7 @@ impl<E: Error + Send + Sync + 'static> From<Exn<E>> for Exn {
 }
 
 impl<E: Error + Send + Sync + 'static> Exn<E> {
-    /// Create a new exception with the given error.
+    /// Creates a new exception with the given error.
     ///
     /// This will automatically walk the [source chain of the error] and add them as children
     /// frames.
@@ -130,7 +130,7 @@ impl<E: Error + Send + Sync + 'static> Exn<E> {
 }
 
 impl<E: Error + Send + Sync + 'static + ?Sized> Exn<E> {
-    /// Raise a new exception; this will make the current exception a child of the new one.
+    /// Raises a new exception; this makes the current exception a child of the new one.
     #[track_caller]
     pub fn raise<T: Error + Send + Sync + 'static>(self, err: T) -> Exn<T> {
         let mut new_exn = Exn::new(err);
@@ -138,7 +138,7 @@ impl<E: Error + Send + Sync + 'static + ?Sized> Exn<E> {
         new_exn
     }
 
-    /// Return the underlying exception frame.
+    /// Returns the underlying exception frame.
     pub fn frame(&self) -> &Frame {
         &self.frame
     }
@@ -193,17 +193,17 @@ pub struct Frame {
 }
 
 impl Frame {
-    /// Return the error that occurred at this frame.
+    /// Returns the error that occurred at this frame.
     pub fn error(&self) -> &(dyn Error + Send + Sync + 'static) {
         &*self.error
     }
 
-    /// Return the source code location where this exception frame was created.
+    /// Returns the source code location where this exception frame was created.
     pub fn location(&self) -> &'static Location<'static> {
         self.location
     }
 
-    /// Return a slice of the children of the exception.
+    /// Returns a slice of the children of the exception.
     pub fn children(&self) -> &[Frame] {
         &self.children
     }
