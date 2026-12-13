@@ -165,14 +165,14 @@ dependencies = [
 
 [[package]]
 name = "exn"
-version = "0.4.0-rc.1"
+version = "0.4.0"
 dependencies = [
  "insta",
 ]
 
 [[package]]
 name = "exn-anyhow"
-version = "0.2.0-rc.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "exn",

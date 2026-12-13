@@ -14,12 +14,11 @@
 
 [package]
 name = "exn"
-version = "0.4.0-rc.1"
+version = "0.4.0"
 
 description = "A context-aware concrete Error type built on `core::error::Error`."
 
 edition.workspace = true
-homepage.workspace = true
 license.workspace = true
 readme.workspace = true
 repository.workspace = true

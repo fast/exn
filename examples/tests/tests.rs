@@ -23,6 +23,8 @@ fn snapshots() {
     fn capture_output(name: &str) -> String {
         let mut cargo = Command::new("cargo");
         cargo.current_dir(env!("CARGO_MANIFEST_DIR"));
+        cargo.env("RUST_BACKTRACE", "0");
+        cargo.env("RUST_LIB_BACKTRACE", "0");
         cargo.args(["run", "--example", name, "--quiet"]);
 
         let output = cargo.output().unwrap();

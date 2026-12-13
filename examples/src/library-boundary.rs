@@ -149,7 +149,7 @@ mod library {
         err.raise(lib_error)
     }
 
-    fn find_error<T: Error + 'static>(exn: &Exn<impl Error + Send + Sync>) -> Option<&T> {
+    fn find_error<T: Error + 'static>(exn: &Exn<impl Error + Send + Sync + ?Sized>) -> Option<&T> {
         fn walk<T: Error + 'static>(frame: &Frame) -> Option<&T> {
             if let Some(err) = frame.error().downcast_ref::<T>() {
                 return Some(err);
