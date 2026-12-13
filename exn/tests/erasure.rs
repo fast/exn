@@ -73,18 +73,17 @@ fn parse_input() -> exn::Result<(), ParseError> {
 }
 
 fn storage_callback() -> Result<(), Exn> {
-    read_storage()?;
+    read_storage().map_err(Exn::erase)?;
     Ok(())
 }
 
 fn parse_callback() -> Result<(), Exn> {
-    parse_input()?;
+    parse_input().map_err(Exn::erase)?;
     Ok(())
 }
 
 fn plain_error_callback() -> Result<(), Exn> {
-    Err(StorageError)?;
-    Ok(())
+    Err(StorageError.raise().erase())
 }
 
 fn run_callback(callback: impl FnOnce() -> Result<(), Exn>) -> exn::Result<(), CallbackFailed> {
@@ -95,10 +94,43 @@ fn run_callback(callback: impl FnOnce() -> Result<(), Exn>) -> exn::Result<(), C
 fn erasure_preserves_the_frame_and_runtime_root_type() {
     let typed = StorageError.raise();
     let frame = typed.frame() as *const _;
-    let erased: Exn = typed.into();
+    let erased = typed.erase();
 
     assert_eq!(erased.frame() as *const _, frame);
     assert!(erased.downcast_ref::<StorageError>().is_some());
+}
+
+#[test]
+fn closure_infers_the_typed_exception_before_or_raise() {
+    let callback = || {
+        read_storage()?;
+        exn::Ok(())
+    };
+    let error = callback().or_raise(|| CallbackFailed).unwrap_err();
+
+    assert!(error.frame().children()[0].error().is::<StorageError>());
+}
+
+#[test]
+fn collect_infers_the_typed_exception_before_or_raise() {
+    let error = [read_storage()]
+        .into_iter()
+        .map(|result| {
+            result?;
+            exn::Ok(())
+        })
+        .collect::<exn::Result<Vec<_>, _>>()
+        .or_raise(|| CallbackFailed)
+        .unwrap_err();
+
+    assert!(error.frame().children()[0].error().is::<StorageError>());
+}
+
+#[test]
+fn from_infers_the_concrete_root_error() {
+    let err = Exn::from(StorageError);
+
+    let StorageError = *err;
 }
 
 #[test]

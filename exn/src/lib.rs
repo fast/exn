@@ -75,10 +75,10 @@
 //!
 //! Prefer [`Result`] with a concrete root error type inside modules and in domain APIs. Use a bare
 //! [`Exn`] when a boundary, such as a callback or delegate, cannot name one concrete root error
-//! type. Concrete errors and typed exceptions convert into a bare `Exn` through `From` and `?`.
-//! Converting a typed exception preserves its frame tree and runtime error types without another
-//! allocation. Add a typed parent with [`ResultExt::or_raise`] when the surrounding component
-//! incorporates the failure into its own API.
+//! type. Convert a typed exception into a bare `Exn` explicitly with [`Exn::erase`], for example
+//! via `.map_err(Exn::erase)?`. This preserves the frame tree and runtime error types without
+//! another allocation. Add a typed parent with [`ResultExt::or_raise`] when the surrounding
+//! component incorporates the failure into its own API.
 //!
 //! ```
 //! use core::fmt;
@@ -93,7 +93,7 @@
 //! }
 //!
 //! fn callback() -> Result<(), Exn> {
-//!     read_config()?;
+//!     read_config().map_err(Exn::erase)?;
 //!     Ok(())
 //! }
 //!

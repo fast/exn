@@ -20,9 +20,12 @@ use crate::Exn;
 pub trait IteratorExt: Iterator {
     /// Raises a new parent exception over every exception in this iterator.
     ///
-    /// Each item, whether an error or an existing [`Exn`], is converted into a type-erased `Exn`
-    /// and becomes a direct child of the new exception in iteration order. An empty iterator
-    /// creates an exception with no children.
+    /// Each item, whether an error or an existing typed or erased `Exn<C>`, becomes a direct
+    /// child of the new exception in iteration order. An empty iterator creates an exception
+    /// with no children.
+    ///
+    /// All items share a common root error marker `C`. Use [`Exn::erase`] to collect exceptions
+    /// with different root error types as bare [`Exn`] values before raising the parent.
     ///
     /// # Examples
     ///
@@ -59,9 +62,10 @@ pub trait IteratorExt: Iterator {
     /// assert_eq!(error.frame().children().len(), 2);
     /// ```
     #[track_caller]
-    fn raise<P>(self, parent: P) -> Exn<P>
+    fn raise<P, C>(self, parent: P) -> Exn<P>
     where
         Self: Sized,
         P: Error + Send + Sync + 'static,
-        Self::Item: Into<Exn>;
+        C: Error + Send + Sync + 'static + ?Sized,
+        Self::Item: Into<Exn<C>>;
 }

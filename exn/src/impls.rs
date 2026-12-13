@@ -32,9 +32,8 @@ use crate::iterator::IteratorExt;
 ///
 /// Without an explicit `E`, `Exn` erases the compile-time root error type. This is useful at
 /// boundaries such as callbacks that need one error type for implementations with different
-/// concrete root errors. Both errors and typed exceptions convert into a bare `Exn`, allowing `?`
-/// to perform the erasure. Converting a typed exception preserves its tree and the runtime types
-/// stored in its frames.
+/// concrete root errors. Callers explicitly erase a typed exception with [`Exn::erase`], which
+/// preserves the frame tree and runtime error types without allocating.
 pub struct Exn<E: Error + Send + Sync + 'static + ?Sized = dyn Error + Send + Sync + 'static> {
     // trade one more indirection for less stack size
     frame: Box<Frame>,
@@ -45,27 +44,6 @@ impl<E: Error + Send + Sync + 'static> From<E> for Exn<E> {
     #[track_caller]
     fn from(error: E) -> Self {
         Exn::new(error)
-    }
-}
-
-impl<E: Error + Send + Sync + 'static> From<E> for Exn {
-    #[track_caller]
-    fn from(error: E) -> Self {
-        let exn = Exn::new(error);
-        Exn {
-            frame: exn.frame,
-            phantom: PhantomData,
-        }
-    }
-}
-
-// Keep `E` sized so this stays disjoint from the standard identity conversion for a bare `Exn`.
-impl<E: Error + Send + Sync + 'static> From<Exn<E>> for Exn {
-    fn from(exn: Exn<E>) -> Self {
-        Exn {
-            frame: exn.frame,
-            phantom: PhantomData,
-        }
     }
 }
 
@@ -128,6 +106,17 @@ impl<E: Error + Send + Sync + 'static> Exn<E> {
 }
 
 impl<E: Error + Send + Sync + 'static + ?Sized> Exn<E> {
+    /// Erases the compile-time root error type of this exception.
+    ///
+    /// This conversion does not allocate or change the exception tree. The concrete root error
+    /// remains available at runtime through `Error::downcast_ref`.
+    pub fn erase(self) -> Exn {
+        Exn {
+            frame: self.frame,
+            phantom: PhantomData,
+        }
+    }
+
     /// Raises a new exception; this makes the current exception a child of the new one.
     #[track_caller]
     pub fn raise<T: Error + Send + Sync + 'static>(self, err: T) -> Exn<T> {
@@ -144,15 +133,16 @@ impl<E: Error + Send + Sync + 'static + ?Sized> Exn<E> {
 
 impl<I: Iterator> IteratorExt for I {
     #[track_caller]
-    fn raise<P>(self, parent: P) -> Exn<P>
+    fn raise<P, C>(self, parent: P) -> Exn<P>
     where
         P: Error + Send + Sync + 'static,
-        I::Item: Into<Exn>,
+        C: Error + Send + Sync + 'static + ?Sized,
+        I::Item: Into<Exn<C>>,
     {
         let mut new_exn = Exn::new(parent);
         let mut iter = self;
         while let Some(item) = iter.next() {
-            let child: Exn = item.into();
+            let child: Exn<C> = item.into();
             new_exn.frame.children.push(child.frame, iter.size_hint());
         }
         new_exn

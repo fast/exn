@@ -4,6 +4,11 @@ All significant changes to this project will be documented in this file.
 
 ## Unreleased
 
+### Breaking Changes
+
+* Remove `From<E> for Exn` and `From<Exn<E>> for Exn` implicit type erasure in favor of explicit `Exn::erase` (for example, `.map_err(Exn::erase)?` or `err.raise().erase()`). Removing implicit erasure restores unambiguous type inference for `exn::Ok`, `Exn::from`, and `.collect::<Result<_, _>>()` before generic adapters like `or_raise`.
+* Generalize `IteratorExt::raise` to `fn raise<P, C>(self, parent: P) -> Exn<P>` where `Self::Item: Into<Exn<C>>`. All items in one iterator share a common root marker `C` (typed or bare `Exn`); use `Exn::erase` before collecting heterogeneous exceptions.
+
 ### Improvements
 
 * Avoid intermediate `Vec` allocations for single-child frames and reuse the indentation buffer during `Debug` formatting.
