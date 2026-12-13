@@ -19,7 +19,7 @@ use std::fmt;
 
 use exn::Exn;
 
-/// Convert an [`Exn`] into [`anyhow::Error`].
+/// Converts an [`Exn`] (typed or type-erased) into [`anyhow::Error`].
 pub fn into_anyhow<E>(err: Exn<E>) -> anyhow::Error
 where
     E: Error + Send + Sync + 'static + ?Sized,
@@ -39,7 +39,7 @@ impl fmt::Display for AnyhowError {
 
 impl Error for AnyhowError {}
 
-/// Convert an [`anyhow::Error`] into [`Exn`], preserving `anyhow`'s cause chain.
+/// Converts an [`anyhow::Error`] into [`Exn`], preserving `anyhow`'s cause chain.
 pub fn from_anyhow(err: anyhow::Error) -> Exn<AnyhowError> {
     let mut chain = err.chain().map(ToString::to_string).collect::<Vec<_>>();
     let leaf = chain

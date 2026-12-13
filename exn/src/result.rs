@@ -19,14 +19,14 @@ use crate::Exn;
 /// A reasonable return type to use throughout an application.
 pub type Result<T, E> = core::result::Result<T, Exn<E>>;
 
-/// An extension trait for [`Result`] to provide context information on [`Exn`]s.
+/// An extension trait for [`core::result::Result`] to attach context as an [`Exn`].
 pub trait ResultExt {
     /// The `Ok` type.
     type Success;
 
-    /// Raise a new exception on the [`Exn`] inside the [`Result`].
+    /// Raises a new exception on the `Err` variant.
     ///
-    /// Apply [`Exn::raise`] on the `Err` variant, refer to it for more information.
+    /// Wraps a plain error into an [`Exn`] first if needed, then applies [`Exn::raise`].
     fn or_raise<A, F>(self, err: F) -> Result<Self::Success, A>
     where
         A: Error + Send + Sync + 'static,

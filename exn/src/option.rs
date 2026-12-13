@@ -22,7 +22,7 @@ pub trait OptionExt {
     /// The `Some` type.
     type Some;
 
-    /// Construct a new [`Exn`] on the `None` variant.
+    /// Constructs a new [`Exn`] on the `None` variant.
     fn ok_or_raise<A, F>(self, err: F) -> Result<Self::Some, A>
     where
         A: Error + Send + Sync + 'static,

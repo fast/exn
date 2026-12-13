@@ -48,8 +48,8 @@ impl std::fmt::Display for MainError {
 impl Error for MainError {}
 
 impl MainError {
-    /// Convert an `Exn<E>` into MainError with custom numbered list formatting.
-    pub fn new<E: Error + Send + Sync>(err: Exn<E>) -> Self {
+    /// Converts an `Exn<E>` into `MainError` with custom numbered list formatting.
+    pub fn new<E: Error + Send + Sync + ?Sized>(err: Exn<E>) -> Self {
         fn collect_frames(report: &mut String, i: usize, frame: &Frame) {
             if i > 0 {
                 report.push('\n');
