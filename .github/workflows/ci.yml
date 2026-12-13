@@ -32,38 +32,61 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.number || github.run_id }}
   cancel-in-progress: true
 
+env:
+  CARGO_INCREMENTAL: "0"
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: "1"
+
 jobs:
   check:
     name: Check
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      RUSTUP_TOOLCHAIN: nightly
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Install toolchain
-        uses: dtolnay/rust-toolchain@nightly
-        with:
-          components: rustfmt,clippy
+        run: |
+          rustup toolchain install nightly --profile minimal --component rustfmt --component clippy --allow-downgrade --no-self-update
+          rustup target add --toolchain nightly thumbv7em-none-eabihf
       - uses: Swatinem/rust-cache@v2
       - uses: taiki-e/install-action@v2
         with:
           tool: typos-cli,taplo-cli,hawkeye
+      - run: cargo update -w --locked --verbose
       - run: cargo x lint
+      - run: cargo check -p exn --target thumbv7em-none-eabihf
+
+  msrv:
+    name: Resolve MSRV
+    runs-on: ubuntu-24.04
+    outputs:
+      rust-versions: ${{ steps.metadata.outputs.rust-versions }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: metadata
+        run: |
+          msrv=$(yq '.workspace.package.rust-version' Cargo.toml)
+          echo "rust-versions=[\"${msrv}\", \"stable\"]" >> "$GITHUB_OUTPUT"
 
   test:
     name: Run tests
+    needs: msrv
+    timeout-minutes: 30
     strategy:
+      fail-fast: false
       matrix:
-        os: [ ubuntu-24.04, macos-14, windows-2022 ]
-        rust-version: [ "1.85.0", "stable", "nightly" ]
+        os: [ ubuntu-24.04, macos-15, windows-2022 ]
+        rust-version: ${{ fromJson(needs.msrv.outputs.rust-versions) }}
     runs-on: ${{ matrix.os }}
+    env:
+      RUSTUP_TOOLCHAIN: ${{ matrix.rust-version }}
     steps:
-      - uses: actions/checkout@v6
-      - uses: Swatinem/rust-cache@v2
-      - name: Delete rust-toolchain.toml
-        run: rm rust-toolchain.toml
+      - uses: actions/checkout@v7
       - name: Install toolchain
-        uses: dtolnay/rust-toolchain@master
-        with:
-          toolchain: ${{ matrix.rust-version }}
+        run: rustup toolchain install ${{ matrix.rust-version }} --profile minimal --no-self-update
+      - uses: Swatinem/rust-cache@v2
       - name: Adjust snapshots on Windows
         if: ${{ startsWith(matrix.os, 'windows') }}
         run: |
@@ -89,5 +112,5 @@ jobs:
               && "${{ needs.test.result }}" == "success" \
               ) ]]; then
             echo "Required jobs haven't been completed successfully."
-            exit -1
+            exit 1
           fi

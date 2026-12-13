@@ -4,12 +4,13 @@ All significant changes to this project will be documented in this file.
 
 ## Unreleased
 
-## v0.4.0-rc.1 (2026-08-24)
+## v0.4.0
 
 ### Breaking Changes
 
 * Remove `Exn::raise_all(parent, children)`. Import `IteratorExt` and use `children.into_iter().raise(parent)` instead.
 * Remove the unused `ResultExt::Error` associated type. Generic code that named it must carry the error type separately.
+* Implement `From<E>` for both `Exn<E>` and bare `Exn`. Unconstrained `Exn::from(err)` calls now require a target type annotation; use `Exn::new(err)` or `ErrorExt::raise` when constructing a typed exception without return-type context.
 
 ### New Features
 
