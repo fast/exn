@@ -12,13 +12,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-//! # Library Boundary Example - Flat Errors at Public API
+//! How to expose a flat public error type at a library boundary while keeping internal
+//! errors private?
 //!
-//! This example shows how a library can:
-//! - Use `exn::Result` internally for context-rich errors.
-//! - Downcast internal errors at the public API boundary to produce a flat, machine-friendly
-//!   `LibError`.
-//! - Return `Exn<LibError>` so context is preserved in frames while internal errors stay private.
+//! Use `exn::Result` internally. At the public boundary, inspect the internal frames to map
+//! failures to a flat `LibError` and return `Exn<LibError>` to retain the full diagnostic tree.
 
 use std::error::Error;
 

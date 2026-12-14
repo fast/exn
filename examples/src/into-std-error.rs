@@ -12,11 +12,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-//! # `std::error::Error` Interop Example - Returning `Result<_, Box<dyn std::error::Error>>`
+//! How to return `Box<dyn std::error::Error>` at a boundary from `exn::Result` internals?
 //!
-//! This example shows a common pattern:
-//! - Using `exn::Result<T, E>` internally.
-//! - At the boundary, convert `Exn<E>` into `Box<dyn std::error::Error>`.
+//! Use `?` at the boundary to convert `Exn<E>` directly into `Box<dyn std::error::Error>`
+//! through its `From` implementation.
 
 use std::error::Error;
 

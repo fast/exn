@@ -24,7 +24,11 @@ It organizes errors as a tree, preserving typed context at module boundaries whi
 
 ## Documentation
 
-Read the [API documentation](https://docs.rs/exn) for examples and guidance on choosing typed and erased boundaries. See the [CHANGELOG](CHANGELOG.md) for version-specific migration notes.
+Read the [API documentation](https://docs.rs/exn) for API reference and guidance on choosing typed and erased boundaries. See the [CHANGELOG](CHANGELOG.md) for version-specific migration notes.
+
+## Examples
+
+Runnable end-to-end scenarios covering common "How to ..." error-handling patterns live in the [`examples`](examples/README.md) workspace crate.
 
 ## `no_std` crates
 

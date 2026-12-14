@@ -2,6 +2,6 @@
 source: examples/tests/tests.rs
 expression: "capture_output(\"basic\")"
 ---
-Error: fatal error occurred in application, at examples/src/basic.rs:34:16
-|-- failed to run app, at examples/src/basic.rs:49:14
-`-- failed to send request to server: https://example.com, at examples/src/basic.rs:62:9
+Error: fatal error occurred in application, at examples/src/basic.rs:26:16
+|-- failed to run app, at examples/src/basic.rs:41:14
+`-- failed to send request to server: https://example.com, at examples/src/basic.rs:54:9

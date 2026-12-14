@@ -12,19 +12,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-//! # Anti-Pattern Example - Describing Child Errors Instead of Current Context
+//! How to write layer context messages without repeating child errors?
 //!
-//! **The Problem:** Each error layer should describe **its own purpose**,
-//! not echo what the child error already says.
-//!
-//! In this example, `app::run()` says "failed to send request", which just
-//! repeats what the HTTP layer already tells us. This creates:
-//!
-//! - **Redundancy**: Two layers saying the same thing
-//! - **Lost Context**: We don't know what the app module was trying to accomplish
-//!
-//! **The Fix:** Describe what **this layer** is doing. The app runs tasks,
-//! so say "failed to run app" - the HTTP details come from the child error.
+//! Repeating "failed to send request" hides what the app was trying to do. Use
+//! "failed to run app" at the app layer and leave the request details to the HTTP layer.
 
 use exn::Result;
 use exn::ResultExt;

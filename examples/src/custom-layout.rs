@@ -12,10 +12,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-//! # Custom Layout Example - Customizing Error Output
+//! How to traverse an `Exn` tree and render a custom error format?
 //!
-//! This example shows how to traverse the error chain and create custom
-//! formatting to match your application's needs.
+//! Start at `Exn::frame()`, format `frame.error()` and `frame.location()`, then recursively
+//! visit `frame.children()` to build a custom error report.
 
 use std::error::Error;
 use std::fmt::Write;
