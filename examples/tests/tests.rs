@@ -31,10 +31,12 @@ fn snapshots() {
         String::from_utf8_lossy(&output.stderr).to_string()
     }
 
+    assert_snapshot!("aggregate-errors", capture_output("aggregate-errors"));
     assert_snapshot!("antipattern", capture_output("antipattern"));
     assert_snapshot!("basic", capture_output("basic"));
     assert_snapshot!("custom-layout", capture_output("custom-layout"));
     assert_snapshot!("downcast", capture_output("downcast"));
+    assert_snapshot!("erased-boundary", capture_output("erased-boundary"));
     assert_snapshot!("from-anyhow", capture_output("from-anyhow"));
     assert_snapshot!("into-anyhow", capture_output("into-anyhow"));
     assert_snapshot!("into-std-error", capture_output("into-std-error"));

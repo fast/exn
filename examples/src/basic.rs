@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-//! # Basic Example - Error Handling Best Practices
+//! How to structure error types per module and attach context across boundaries?
 //!
 //! This example demonstrates the recommended patterns for using `exn`:
 //!

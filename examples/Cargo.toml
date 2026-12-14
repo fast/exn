@@ -19,6 +19,10 @@ publish = false
 edition.workspace = true
 
 [[example]]
+name = "aggregate-errors"
+path = "src/aggregate-errors.rs"
+
+[[example]]
 name = "antipattern"
 path = "src/antipattern.rs"
 
@@ -33,6 +37,10 @@ path = "src/custom-layout.rs"
 [[example]]
 name = "downcast"
 path = "src/downcast.rs"
+
+[[example]]
+name = "erased-boundary"
+path = "src/erased-boundary.rs"
 
 [[example]]
 name = "from-anyhow"

@@ -19,10 +19,9 @@ use crate::Result;
 
 /// Equivalent to `Ok::<_, Exn<E>>(value)`.
 ///
-/// This simplifies creation of an `exn::Result` in places where type inference cannot deduce the
-/// `E` type of the result &mdash; without needing to write `Ok::<_, Exn<E>>(value)`.
-///
-/// One might think that `exn::Result::Ok(value)` would work in such cases, but it does not.
+/// Use `exn::Ok(value)` when another branch determines `E`, or specify it explicitly with
+/// `exn::Ok::<_, MyError>(value)`. Writing `exn::Result::Ok(value)` alone cannot determine
+/// `E` because the success value only constrains `T`.
 ///
 /// ```console
 /// error[E0282]: type annotations needed for `core::result::Result<i32, E>`
@@ -32,6 +31,37 @@ use crate::Result;
 ///    |         -   ^^^^^^^^^^^^^^^ cannot infer type for type parameter `E` declared on the enum `Result`
 ///    |         |
 ///    |         consider giving this pattern the explicit type `core::result::Result<i32, E>`, where the type parameter `E` is specified
+/// ```
+///
+/// # Type inference with `?` and [`or_raise`](crate::ResultExt::or_raise)
+///
+/// Both `Exn<E>` and bare `Exn` implement `From<E>`, and bare `Exn` also implements
+/// `From<Exn<E>>`. When a closure or `async` block propagates errors with `?` and its result
+/// goes straight into `.or_raise(...)`, Rust cannot infer whether the error type of
+/// `exn::Ok(value)` should be a typed `Exn<E>` or a type-erased `Exn` from the parent alone.
+///
+/// For a single error type, use `exn::Ok::<_, MyError>(value)`. To erase errors converted by
+/// `?`, including heterogeneous errors, use `Ok::<_, Exn>(value)` or annotate the closure
+/// with `-> core::result::Result<_, Exn>`.
+///
+/// ```
+/// use std::io;
+///
+/// use exn::Exn;
+/// use exn::ResultExt;
+///
+/// let read = || {
+///     let text = io::read_to_string(&b"8080"[..])?;
+///     exn::Ok::<_, io::Error>(text)
+/// };
+/// let text = read().or_raise(|| io::Error::other("failed to read port"));
+///
+/// let parse = || {
+///     let port = text?.parse::<u16>()?;
+///     Ok::<_, Exn>(port)
+/// };
+/// let port = parse().or_raise(|| io::Error::other("invalid configuration"));
+/// assert_eq!(port.unwrap(), 8080);
 /// ```
 #[expect(non_snake_case)]
 pub fn Ok<T, E: Error + Send + Sync + 'static + ?Sized>(value: T) -> Result<T, E> {

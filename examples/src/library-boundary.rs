@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-//! # Library Boundary Example - Flat Errors at Public API
+//! How to expose a flat public error type while keeping internal errors private?
 //!
 //! This example shows how a library can:
 //! - Use `exn::Result` internally for context-rich errors.

@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-//! # Custom Layout Example - Customizing Error Output
+//! How to traverse an `Exn` tree and render a custom error format?
 //!
 //! This example shows how to traverse the error chain and create custom
 //! formatting to match your application's needs.

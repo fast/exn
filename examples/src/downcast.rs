@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-//! # Downcast Example - Programmatic Error Handling
+//! How to inspect or extract structured data from errors in the error tree?
 //!
 //! This example shows how to extract structured data from errors for
 //! programmatic handling (e.g., retry logic, status code extraction).

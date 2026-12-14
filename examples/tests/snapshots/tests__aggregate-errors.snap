@@ -1,0 +1,8 @@
+---
+source: examples/tests/tests.rs
+expression: "capture_output(\"aggregate-errors\")"
+---
+Error: startup checks failed, at examples/src/aggregate-errors.rs:53:32
+|-- invalid port "eight", at examples/src/aggregate-errors.rs:66:28
+|   `-- invalid digit found in string, at examples/src/aggregate-errors.rs:66:28
+`-- need 128 MiB of free disk space, only 64 MiB available, at examples/src/aggregate-errors.rs:80:13

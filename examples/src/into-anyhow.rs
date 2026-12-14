@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-//! # Anyhow Interop Example - Returning `anyhow::Result<_>`
+//! How to return `anyhow::Result` at a boundary from `exn::Result` internals?
 //!
 //! This example shows a common pattern:
 //! - Using `exn::Result<T, E>` internally.

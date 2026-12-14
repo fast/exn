@@ -200,7 +200,11 @@ impl Deref for Exn {
     }
 }
 
-/// A frame in the exception tree.
+/// A borrowed view of a node in the exception tree, with its error value, creation location,
+/// and zero or more child frames.
+///
+/// Because [`Error`] models a single linear chain, [`Error::source`] follows only the first
+/// child. Traverse [`Frame::children`] at each node to visit every branch.
 pub struct Frame {
     /// The error that occurred at this frame.
     error: Box<dyn Error + Send + Sync + 'static>,
@@ -263,6 +267,8 @@ impl Frame {
     }
 }
 
+/// [`Error::source`] returns only the first child frame (`self.children().first()`).
+/// Use [`Frame::children`] to traverse all children of a multi-child frame.
 impl Error for Frame {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         self.children()

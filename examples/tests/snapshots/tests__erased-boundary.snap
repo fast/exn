@@ -1,0 +1,13 @@
+---
+source: examples/tests/tests.rs
+expression: "capture_output(\"erased-boundary\")"
+---
+step `restore` failed, at examples/src/erased-boundary.rs:66:12
+|-- failed to read checkpoint header, at examples/src/erased-boundary.rs:82:44
+`-- failed to fill whole buffer, at examples/src/erased-boundary.rs:82:44
+
+step `configure` failed, at examples/src/erased-boundary.rs:66:12
+`-- stream did not contain valid UTF-8, at examples/src/erased-boundary.rs:43:9
+
+Recovered typed error: failed to read checkpoint header, at examples/src/erased-boundary.rs:82:44
+`-- failed to fill whole buffer, at examples/src/erased-boundary.rs:82:44

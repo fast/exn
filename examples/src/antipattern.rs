@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-//! # Anti-Pattern Example - Describing Child Errors Instead of Current Context
+//! Why shouldn't an error layer repeat what its child error already says?
 //!
 //! **The Problem:** Each error layer should describe **its own purpose**,
 //! not echo what the child error already says.
