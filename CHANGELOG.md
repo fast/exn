@@ -7,7 +7,6 @@ All significant changes to this project will be documented in this file.
 ### New Features
 
 * Add `Exn::downcast` on bare `Exn` to recover a typed `Exn<E>` without reallocating when the root frame holds `E`.
-* Add `Exn::into_frame` and `From<Exn<E>> for Box<Frame>` for zero-allocation conversion into a concrete `core::error::Error` while retaining full tree access.
 
 ### Improvements
 

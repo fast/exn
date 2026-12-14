@@ -117,29 +117,6 @@ fn downcast_recovers_matching_root_without_reallocating() {
 }
 
 #[test]
-fn into_frame_and_from_box_frame_preserve_tree_and_error_trait() {
-    fn assert_error<E: Error + Send + Sync + 'static>() {}
-
-    fn propagate(error: Exn) -> Result<(), Box<exn::Frame>> {
-        Err(error)?
-    }
-
-    assert_error::<Box<exn::Frame>>();
-
-    let typed = run_callback(storage_callback).unwrap_err();
-    let root = typed.frame() as *const _;
-    let frame = typed.into_frame();
-    assert_eq!(frame.as_ref() as *const _, root);
-    assert!(frame.children()[0].error().is::<StorageError>());
-
-    let erased: Exn = run_callback(storage_callback).unwrap_err().into();
-    let root = erased.frame() as *const _;
-    let frame = propagate(erased).unwrap_err();
-    assert_eq!(frame.as_ref() as *const _, root);
-    assert!(frame.children()[0].error().is::<StorageError>());
-}
-
-#[test]
 fn callback_errors_are_erased_at_the_boundary_and_typed_above_it() {
     let error = run_callback(storage_callback).unwrap_err();
 

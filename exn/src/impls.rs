@@ -140,15 +140,6 @@ impl<E: Error + Send + Sync + 'static + ?Sized> Exn<E> {
     pub fn frame(&self) -> &Frame {
         &self.frame
     }
-
-    /// Consumes the exception and returns the underlying root [`Frame`].
-    ///
-    /// [`Frame`] implements [`Error`], so this provides a zero-allocation conversion when a
-    /// boundary requires a concrete error type while preserving access to the full exception
-    /// tree.
-    pub fn into_frame(self) -> Box<Frame> {
-        self.frame
-    }
 }
 
 impl Exn {
@@ -277,12 +268,6 @@ impl Error for Frame {
         self.children()
             .first()
             .map(|child| child as &(dyn Error + 'static))
-    }
-}
-
-impl<E: Error + Send + Sync + 'static + ?Sized> From<Exn<E>> for Box<Frame> {
-    fn from(exn: Exn<E>) -> Self {
-        exn.into_frame()
     }
 }
 
