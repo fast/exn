@@ -4,6 +4,10 @@ All significant changes to this project will be documented in this file.
 
 ## Unreleased
 
+### Breaking Changes
+
+* Stop eagerly converting native `Error::source` chains into stringified child frames in `Exn::new`. `Frame::children` now returns only explicitly raised child frames, while `Debug` formatting and `Frame`'s `Error::source` implementation traverse native sources lazily and preserve their concrete types.
+
 ### New Features
 
 * Add `Exn::downcast` on bare `Exn` to recover a typed `Exn<E>` without reallocating when the root frame holds `E`.

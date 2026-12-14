@@ -55,6 +55,17 @@ impl MainError {
                 report.push('\n');
             }
             write!(report, "{}: {}, at {}", i, frame.error(), frame.location()).unwrap();
+            let mut source = frame.error().source();
+            let mut depth = i + 1;
+            while let Some(err) = source {
+                if let Some(nested) = err.downcast_ref::<Frame>() {
+                    collect_frames(report, depth, nested);
+                    break;
+                }
+                write!(report, "\n{depth}: {err}").unwrap();
+                source = err.source();
+                depth += 1;
+            }
             for child in frame.children() {
                 collect_frames(report, i + 1, child);
             }

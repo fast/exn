@@ -13,11 +13,8 @@
 // limitations under the License.
 
 use alloc::boxed::Box;
-use alloc::string::String;
-use alloc::string::ToString;
 use alloc::vec::Vec;
 use core::error::Error;
-use core::fmt;
 use core::marker::PhantomData;
 use core::ops::Deref;
 use core::panic::Location;
@@ -72,52 +69,18 @@ impl<E: Error + Send + Sync + 'static> From<Exn<E>> for Exn {
 impl<E: Error + Send + Sync + 'static> Exn<E> {
     /// Creates a new exception with the given error.
     ///
-    /// This will automatically walk the [source chain of the error] and add them as children
-    /// frames.
+    /// The native [`Error::source`] chain stays owned by `error`, preserving concrete source types
+    /// without extra allocations. [`fmt::Debug`](core::fmt::Debug) formatting and [`Frame`]'s
+    /// [`Error::source`] implementation traverse the chain lazily.
     ///
     /// See also [`ErrorExt::raise`](crate::ErrorExt::raise) for a fluent way to convert an error
     /// into an `Exn` instance.
-    ///
-    /// Note that **sources of `error` are degenerated to their string representation** and all type
-    /// information is erased.
-    ///
-    /// [source chain of the error]: Error::source
     #[track_caller]
     pub fn new(error: E) -> Self {
-        struct SourceError(String);
-
-        impl fmt::Debug for SourceError {
-            fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-                fmt::Debug::fmt(&self.0, f)
-            }
-        }
-
-        impl fmt::Display for SourceError {
-            fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-                fmt::Display::fmt(&self.0, f)
-            }
-        }
-
-        impl Error for SourceError {}
-
-        fn walk(error: &dyn Error, location: &'static Location<'static>) -> Children {
-            if let Some(source) = error.source() {
-                Children::Single(Box::new(Frame {
-                    error: Box::new(SourceError(source.to_string())),
-                    location,
-                    children: walk(source, location),
-                }))
-            } else {
-                Children::Empty
-            }
-        }
-
-        let location = Location::caller();
-        let children = walk(&error, location);
         let frame = Frame {
             error: Box::new(error),
-            location,
-            children,
+            location: Location::caller(),
+            children: Children::Empty,
         };
 
         Self {
@@ -203,14 +166,16 @@ impl Deref for Exn {
 /// A borrowed view of a node in the exception tree, with its error value, creation location,
 /// and zero or more child frames.
 ///
-/// Because [`Error`] models a single linear chain, [`Error::source`] follows only the first
-/// child. Traverse [`Frame::children`] at each node to visit every branch.
+/// [`Frame::children`] contains explicitly raised frames. The error returned by [`Frame::error`]
+/// owns its native sources. [`Error::source`] follows the native source first and falls back to
+/// the first child frame. To visit every cause, inspect both `frame.error().source()` and
+/// `frame.children()`.
 pub struct Frame {
     /// The error that occurred at this frame.
     error: Box<dyn Error + Send + Sync + 'static>,
     /// The source code location where this exception frame was created.
     location: &'static Location<'static>,
-    /// Child exception frames that provide additional context or source errors.
+    /// Explicitly raised child frames.
     children: Children,
 }
 
@@ -261,19 +226,24 @@ impl Frame {
         self.location
     }
 
-    /// Returns a slice of the children of the exception.
+    /// Returns a slice of explicitly raised child frames.
+    ///
+    /// Native [`Error::source`] values remain owned by the error returned by [`Frame::error`].
     pub fn children(&self) -> &[Frame] {
         self.children.as_slice()
     }
 }
 
-/// [`Error::source`] returns only the first child frame (`self.children().first()`).
-/// Use [`Frame::children`] to traverse all children of a multi-child frame.
+/// [`Error::source`] checks `self.error().source()` first and falls back to
+/// `self.children().first()`. To inspect all causes when a frame has multiple children or both a
+/// native source and children, inspect both `frame.error().source()` and `frame.children()`.
 impl Error for Frame {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
-        self.children()
-            .first()
-            .map(|child| child as &(dyn Error + 'static))
+        self.error().source().or_else(|| {
+            self.children()
+                .first()
+                .map(|child| child as &(dyn Error + 'static))
+        })
     }
 }
 

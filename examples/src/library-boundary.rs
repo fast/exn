@@ -151,8 +151,21 @@ mod library {
 
     fn find_error<T: Error + 'static>(exn: &Exn<impl Error + Send + Sync + ?Sized>) -> Option<&T> {
         fn walk<T: Error + 'static>(frame: &Frame) -> Option<&T> {
-            if let Some(err) = frame.error().downcast_ref::<T>() {
-                return Some(err);
+            if let Some(found) = frame.error().downcast_ref::<T>() {
+                return Some(found);
+            }
+            let mut source = frame.error().source();
+            while let Some(err) = source {
+                if let Some(nested) = err.downcast_ref::<Frame>() {
+                    if let Some(found) = walk::<T>(nested) {
+                        return Some(found);
+                    }
+                    break;
+                }
+                if let Some(found) = err.downcast_ref::<T>() {
+                    return Some(found);
+                }
+                source = err.source();
             }
             frame.children().iter().find_map(walk::<T>)
         }

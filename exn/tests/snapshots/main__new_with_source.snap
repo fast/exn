@@ -3,4 +3,4 @@ source: exn/tests/main.rs
 expression: e
 ---
 top, at exn/tests/main.rs:49:13
-`-- source, at exn/tests/main.rs:49:13
+`-- source
