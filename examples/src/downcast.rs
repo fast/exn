@@ -12,10 +12,14 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-//! How to inspect or extract structured data from an error anywhere in the error tree?
+//! How to inspect or extract structured data from errors in the error tree?
 //!
-//! Start at `Exn::frame()` and walk `Frame::children()`. Use `downcast_ref` on each frame's
-//! error to extract structured fields such as HTTP status codes for retry decisions.
+//! This example shows how to extract structured data from errors for
+//! programmatic handling (e.g., retry logic, status code extraction).
+//!
+//! Use downcasting when you need to:
+//! - Recover from specific error types
+//! - Extract structured data (HTTP codes, retry hints, etc.)
 
 use std::error::Error;
 

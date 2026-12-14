@@ -12,12 +12,14 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-//! How to pass heterogeneous errors across a callback or trait boundary with bare `Exn`?
+//! When and how to use bare `Exn` across a callback or trait boundary?
 //!
-//! Accept `Result<T, Exn>` at callbacks or plugin hooks that cannot name one concrete error
-//! type. Implementations return typed `exn::Result<_, E>` or plain `Error` values and erase
-//! them via `?` without extra allocation for typed exceptions; callers above the boundary
-//! attach a typed parent with `.or_raise(...)` while preserving child trees and runtime types.
+//! - Accept `Result<T, Exn>` from callbacks, plugins, or trait hooks that cannot name a single
+//!   concrete error type.
+//! - Use `?` to erase errors from typed `exn::Result<_, E>` values or plain `core::error::Error`
+//!   values. Erasing an `Exn<E>` requires no extra allocation.
+//! - Above the boundary, attach a typed parent with `.or_raise(...)` or use `Exn::downcast` to
+//!   recover a specific concrete root error without reallocating.
 
 use exn::Exn;
 use exn::Result;
@@ -27,22 +29,29 @@ use parse_display::Display;
 use crate::storage::StorageError;
 
 fn main() {
-    if let Err(err) = run_step("restore", || {
+    let restore = || -> std::result::Result<(), Exn> {
         storage::load_checkpoint()?;
         Ok(())
-    }) {
+    };
+
+    if let Err(err) = run_step("restore", restore) {
         eprintln!("{err:?}");
-        eprintln!(
-            "StorageError preserved: {}",
-            err.frame().children()[0].error().is::<StorageError>()
-        );
     }
 
+    eprintln!();
     if let Err(err) = run_step("configure", || {
         config::read_config()?;
         Ok(())
     }) {
         eprintln!("{err:?}");
+    }
+
+    eprintln!();
+    if let Err(err) = restore() {
+        let typed = err
+            .downcast::<StorageError>()
+            .expect("expected StorageError");
+        eprintln!("Recovered typed error: {typed:?}");
     }
 }
 

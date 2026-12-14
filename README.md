@@ -28,7 +28,7 @@ Read the [API documentation](https://docs.rs/exn) for API reference and guidance
 
 ## Examples
 
-Runnable end-to-end scenarios covering common "How to ..." error-handling patterns live in the [`examples`](examples/README.md) workspace crate.
+Runnable end-to-end scenarios covering common error-handling patterns live in the [`examples`](examples/README.md) workspace crate.
 
 ## `no_std` crates
 

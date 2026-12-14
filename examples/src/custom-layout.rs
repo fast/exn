@@ -14,8 +14,8 @@
 
 //! How to traverse an `Exn` tree and render a custom error format?
 //!
-//! Start at `Exn::frame()`, format `frame.error()` and `frame.location()`, then recursively
-//! visit `frame.children()` to build a custom error report.
+//! This example shows how to traverse the error chain and create custom
+//! formatting to match your application's needs.
 
 use std::error::Error;
 use std::fmt::Write;

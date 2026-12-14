@@ -12,10 +12,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-//! How to return `Box<dyn std::error::Error>` at a boundary from `exn::Result` internals?
+//! How to return `Box<dyn std::error::Error>` from `exn::Result` internals?
 //!
-//! Use `?` at the boundary to convert `Exn<E>` directly into `Box<dyn std::error::Error>`
-//! through its `From` implementation.
+//! This example shows a common pattern:
+//! - Using `exn::Result<T, E>` internally.
+//! - At the boundary, convert `Exn<E>` into `Box<dyn std::error::Error>`.
 
 use std::error::Error;
 

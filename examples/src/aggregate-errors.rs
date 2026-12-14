@@ -14,10 +14,11 @@
 
 //! How to aggregate multiple failures into one error tree with `IteratorExt::raise`?
 //!
-//! Collect failures from independent operations into a `Vec<Exn>` so heterogeneous error types
-//! can share one collection, then attach a single typed parent with
-//! `errors.into_iter().raise(...)`. All child trees and their source locations remain intact under
-//! `frame().children()`.
+//! Run all independent startup checks and report their failures together.
+//!
+//! - Erase each typed exception with `.into()` to collect different error types in a `Vec<Exn>`.
+//! - Group the failures under one typed parent with `errors.into_iter().raise(StartupError)`.
+//! - Inspect `frame().children()` to see each complete subtree with its original source locations.
 
 use exn::Exn;
 use exn::IteratorExt;

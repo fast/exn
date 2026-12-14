@@ -14,8 +14,9 @@
 
 //! How to return `anyhow::Result` at a boundary from `exn::Result` internals?
 //!
-//! Keep `exn::Result<T, E>` internally and use `exn_anyhow::into_anyhow` to convert exceptions
-//! to `anyhow::Error` at the boundary.
+//! This example shows a common pattern:
+//! - Using `exn::Result<T, E>` internally.
+//! - At the boundary, convert into `anyhow::Error`.
 
 use std::error::Error;
 

@@ -14,8 +14,9 @@
 
 //! How to convert `anyhow::Result` from legacy code into `exn::Result`?
 //!
-//! Convert legacy `anyhow::Result<T>` at the boundary with `.map_err(exn_anyhow::from_anyhow)`
-//! and attach typed context with `.or_raise(...)`.
+//! This example shows a common pattern:
+//! - Legacy code returns `anyhow::Result<T>`.
+//! - At the boundary, convert into `exn::Result<T, exn_anyhow::AnyhowError>`.
 
 use exn::Result;
 use exn::ResultExt;

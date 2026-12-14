@@ -78,7 +78,8 @@
 //! type. Concrete errors and typed exceptions convert into a bare `Exn` through `From` and `?`.
 //! Converting a typed exception preserves its frame tree and runtime error types without another
 //! allocation. Add a typed parent with [`ResultExt::or_raise`] when the surrounding component
-//! incorporates the failure into its own API.
+//! incorporates the failure into its own API. If the root error has the expected type,
+//! [`Exn::downcast`] recovers the typed `Exn<E>` from a bare `Exn` without reallocating.
 //!
 //! ```
 //! use core::fmt;
