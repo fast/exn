@@ -4,6 +4,10 @@ All significant changes to this project will be documented in this file.
 
 ## Unreleased
 
+### New Features
+
+* Add `Exn::downcast` on bare `Exn` to recover a typed `Exn<E>` without reallocating when the root frame holds `E`.
+
 ### Improvements
 
 * Avoid intermediate `Vec` allocations for single-child frames and reuse the indentation buffer during `Debug` formatting.
