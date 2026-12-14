@@ -142,6 +142,25 @@ impl<E: Error + Send + Sync + 'static + ?Sized> Exn<E> {
     }
 }
 
+impl Exn {
+    /// Attempts to recover the concrete root error type `E`.
+    ///
+    /// Returns `Ok(Exn<E>)` without allocating if the root frame holds an error of type `E`,
+    /// preserving the full exception tree. Returns `Err(self)` unchanged otherwise.
+    ///
+    /// Only the root frame is checked; this does not search child frames.
+    pub fn downcast<E: Error + Send + Sync + 'static>(self) -> core::result::Result<Exn<E>, Self> {
+        if self.frame.error().is::<E>() {
+            Ok(Exn {
+                frame: self.frame,
+                phantom: PhantomData,
+            })
+        } else {
+            Err(self)
+        }
+    }
+}
+
 impl<I: Iterator> IteratorExt for I {
     #[track_caller]
     fn raise<P>(self, parent: P) -> Exn<P>

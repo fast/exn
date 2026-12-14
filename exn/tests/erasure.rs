@@ -102,6 +102,21 @@ fn erasure_preserves_the_frame_and_runtime_root_type() {
 }
 
 #[test]
+fn downcast_recovers_matching_root_without_reallocating() {
+    let typed = run_callback(storage_callback).unwrap_err();
+    let frame = typed.frame() as *const _;
+    let erased: Exn = typed.into();
+
+    let erased = erased.downcast::<StorageError>().unwrap_err();
+    assert_eq!(erased.frame() as *const _, frame);
+
+    let recovered = erased.downcast::<CallbackFailed>().unwrap();
+    assert_eq!(recovered.frame() as *const _, frame);
+    assert!(matches!(*recovered, CallbackFailed));
+    assert!(recovered.frame().children()[0].error().is::<StorageError>());
+}
+
+#[test]
 fn callback_errors_are_erased_at_the_boundary_and_typed_above_it() {
     let error = run_callback(storage_callback).unwrap_err();
 
