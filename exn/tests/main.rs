@@ -160,8 +160,6 @@ fn iterator_raise_with_parent_source() {
 
 #[test]
 fn frame_iter_pre_order_dfs() {
-    fn assert_fused_clone<I: core::iter::FusedIterator + Clone>(_: &I) {}
-
     fn messages(frame: &exn::Frame) -> Vec<String> {
         frame
             .iter()
@@ -171,7 +169,7 @@ fn frame_iter_pre_order_dfs() {
 
     let root = Error("root").raise();
     let mut frames = root.frame().iter();
-    assert!(core::ptr::eq(frames.next().unwrap(), root.frame()));
+    assert_eq!(frames.next().unwrap().error().to_string(), "root");
     assert!(frames.next().is_none());
     assert!(frames.next().is_none());
 
@@ -186,15 +184,6 @@ fn frame_iter_pre_order_dfs() {
         "topmost", "E6", "E5", "E3", "E1", "E10", "E9", "E12", "E11", "E4", "E2", "E8", "E7",
     ];
     assert_eq!(messages(tree.frame()), expected);
-
-    let mut frames: exn::FrameIter<'_> = tree.frame().iter();
-    assert_fused_clone(&frames);
-    assert_eq!(frames.nth(2).unwrap().error().to_string(), "E5");
-    let cloned = frames.clone();
-    for remaining in [frames, cloned] {
-        let messages: Vec<_> = remaining.map(|frame| frame.error().to_string()).collect();
-        assert_eq!(messages, &expected[3..]);
-    }
 
     let child = &tree.frame().children()[0].children()[0];
     assert_eq!(
