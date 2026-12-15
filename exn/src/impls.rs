@@ -18,6 +18,7 @@ use alloc::string::ToString;
 use alloc::vec::Vec;
 use core::error::Error;
 use core::fmt;
+use core::iter::FusedIterator;
 use core::marker::PhantomData;
 use core::ops::Deref;
 use core::panic::Location;
@@ -284,7 +285,7 @@ impl Frame {
     ///     .find_map(|frame| frame.error().downcast_ref::<ParseIntError>());
     /// assert!(cause.is_some());
     /// ```
-    pub fn iter(&self) -> impl Iterator<Item = &Frame> {
+    pub fn iter(&self) -> impl FusedIterator<Item = &Frame> + Clone {
         Frames {
             next: Some(self),
             stack: Vec::new(),
@@ -292,6 +293,7 @@ impl Frame {
     }
 }
 
+#[derive(Clone)]
 struct Frames<'a> {
     next: Option<&'a Frame>,
     stack: Vec<&'a Frame>,
@@ -314,7 +316,7 @@ impl<'a> Iterator for Frames<'a> {
     }
 }
 
-impl core::iter::FusedIterator for Frames<'_> {}
+impl FusedIterator for Frames<'_> {}
 
 /// [`Error::source`] returns only the first child frame (`self.children().first()`).
 /// Use [`Frame::children`] to traverse all children of a multi-child frame.
