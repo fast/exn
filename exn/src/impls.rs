@@ -285,21 +285,24 @@ impl Frame {
     ///     .find_map(|frame| frame.error().downcast_ref::<ParseIntError>());
     /// assert!(cause.is_some());
     /// ```
-    pub fn iter(&self) -> impl FusedIterator<Item = &Frame> + Clone {
-        Frames {
+    pub fn iter(&self) -> FrameIter<'_> {
+        FrameIter {
             next: Some(self),
             stack: Vec::new(),
         }
     }
 }
 
+/// An iterator over a [`Frame`] and its descendants in pre-order depth-first order.
+///
+/// Created by [`Frame::iter`].
 #[derive(Clone)]
-struct Frames<'a> {
+pub struct FrameIter<'a> {
     next: Option<&'a Frame>,
     stack: Vec<&'a Frame>,
 }
 
-impl<'a> Iterator for Frames<'a> {
+impl<'a> Iterator for FrameIter<'a> {
     type Item = &'a Frame;
 
     fn next(&mut self) -> Option<Self::Item> {
@@ -316,7 +319,7 @@ impl<'a> Iterator for Frames<'a> {
     }
 }
 
-impl FusedIterator for Frames<'_> {}
+impl FusedIterator for FrameIter<'_> {}
 
 /// [`Error::source`] returns only the first child frame (`self.children().first()`).
 /// Use [`Frame::children`] to traverse all children of a multi-child frame.

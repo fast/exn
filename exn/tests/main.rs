@@ -187,7 +187,7 @@ fn frame_iter_pre_order_dfs() {
     ];
     assert_eq!(messages(tree.frame()), expected);
 
-    let mut frames = tree.frame().iter();
+    let mut frames: exn::FrameIter<'_> = tree.frame().iter();
     assert_fused_clone(&frames);
     assert_eq!(frames.nth(2).unwrap().error().to_string(), "E5");
     let cloned = frames.clone();
