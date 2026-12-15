@@ -23,7 +23,6 @@
 use std::error::Error;
 
 use exn::Exn;
-use exn::Frame;
 use exn::Result;
 use exn::ResultExt;
 use exn::bail;
@@ -131,33 +130,30 @@ mod library {
     }
 
     fn map_to_lib_error(err: Exn<service::ServiceError>) -> Exn<LibError> {
-        let lib_error = if let Some(db_error) = find_error::<db::DbError>(&err) {
-            match db_error {
-                db::DbError::NotFound { user_id } => LibError::not_found("user", *user_id),
-                db::DbError::ConnectionDropped => LibError::rate_limited(),
-            }
-        } else if let Some(http_error) = find_error::<http::HttpError>(&err) {
-            match http_error {
-                http::HttpError::RateLimited => LibError::rate_limited(),
-                http::HttpError::Unavailable => LibError::internal("upstream service unavailable"),
-            }
-        } else {
-            LibError::internal("unexpected library error")
-        };
+        let lib_error = err
+            .frame()
+            .iter()
+            .find_map(|frame| {
+                let error = frame.error();
+                if let Some(db_error) = error.downcast_ref::<db::DbError>() {
+                    return Some(match db_error {
+                        db::DbError::NotFound { user_id } => LibError::not_found("user", *user_id),
+                        db::DbError::ConnectionDropped => LibError::rate_limited(),
+                    });
+                }
+                error
+                    .downcast_ref::<http::HttpError>()
+                    .map(|http_error| match http_error {
+                        http::HttpError::RateLimited => LibError::rate_limited(),
+                        http::HttpError::Unavailable => {
+                            LibError::internal("upstream service unavailable")
+                        }
+                    })
+            })
+            .unwrap_or_else(|| LibError::internal("unexpected library error"));
 
         // Context stays in frames; only `LibError` is public.
         err.raise(lib_error)
-    }
-
-    fn find_error<T: Error + 'static>(exn: &Exn<impl Error + Send + Sync + ?Sized>) -> Option<&T> {
-        fn walk<T: Error + 'static>(frame: &Frame) -> Option<&T> {
-            if let Some(err) = frame.error().downcast_ref::<T>() {
-                return Some(err);
-            }
-            frame.children().iter().find_map(walk::<T>)
-        }
-
-        walk(exn.frame())
     }
 
     mod service {

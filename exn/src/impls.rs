@@ -18,6 +18,7 @@ use alloc::string::ToString;
 use alloc::vec::Vec;
 use core::error::Error;
 use core::fmt;
+use core::iter::FusedIterator;
 use core::marker::PhantomData;
 use core::ops::Deref;
 use core::panic::Location;
@@ -204,7 +205,7 @@ impl Deref for Exn {
 /// and zero or more child frames.
 ///
 /// Because [`Error`] models a single linear chain, [`Error::source`] follows only the first
-/// child. Traverse [`Frame::children`] at each node to visit every branch.
+/// child. Use [`Frame::children`] for direct children or [`Frame::iter`] for the entire subtree.
 pub struct Frame {
     /// The error that occurred at this frame.
     error: Box<dyn Error + Send + Sync + 'static>,
@@ -265,7 +266,60 @@ impl Frame {
     pub fn children(&self) -> &[Frame] {
         self.children.as_slice()
     }
+
+    /// Returns an iterator over this frame and its descendants in pre-order depth-first order.
+    ///
+    /// Frames appear in the same order as in [`Debug`](fmt::Debug) output. Traversing a linear
+    /// chain requires no heap allocation. Use [`Iterator::find_map`] to extract the first matching
+    /// error or [`Iterator::filter_map`] to extract all matches.
+    ///
+    /// ```
+    /// use std::num::ParseIntError;
+    ///
+    /// use exn::ErrorExt;
+    ///
+    /// let err = "abc".parse::<u32>().unwrap_err().raise();
+    /// let cause = err
+    ///     .frame()
+    ///     .iter()
+    ///     .find_map(|frame| frame.error().downcast_ref::<ParseIntError>());
+    /// assert!(cause.is_some());
+    /// ```
+    pub fn iter(&self) -> FrameIter<'_> {
+        FrameIter {
+            next: Some(self),
+            stack: Vec::new(),
+        }
+    }
 }
+
+/// An iterator over a [`Frame`] and its descendants in pre-order depth-first order.
+///
+/// Created by [`Frame::iter`].
+#[derive(Clone)]
+pub struct FrameIter<'a> {
+    next: Option<&'a Frame>,
+    stack: Vec<&'a Frame>,
+}
+
+impl<'a> Iterator for FrameIter<'a> {
+    type Item = &'a Frame;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        let current = self.next.take()?;
+        match current.children() {
+            [] => self.next = self.stack.pop(),
+            [only] => self.next = Some(only),
+            [first, rest @ ..] => {
+                self.stack.extend(rest.iter().rev());
+                self.next = Some(first);
+            }
+        }
+        Some(current)
+    }
+}
+
+impl FusedIterator for FrameIter<'_> {}
 
 /// [`Error::source`] returns only the first child frame (`self.children().first()`).
 /// Use [`Frame::children`] to traverse all children of a multi-child frame.
