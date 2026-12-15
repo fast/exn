@@ -24,7 +24,6 @@
 use std::error::Error;
 
 use exn::Exn;
-use exn::Frame;
 use exn::Result;
 use exn::ResultExt;
 use exn::bail;
@@ -57,17 +56,10 @@ fn main() -> Result<(), MainError> {
 
 /// Walk the error chain and extract HTTP status code if present.
 fn extract_http_status<E: Error + Send + Sync + ?Sized>(err: &Exn<E>) -> Option<u16> {
-    find_error::<HttpError>(err).map(|http_err| http_err.status)
-}
-
-fn find_error<T: Error + 'static>(exn: &Exn<impl Error + Send + Sync + ?Sized>) -> Option<&T> {
-    fn walk<T: Error + 'static>(frame: &Frame) -> Option<&T> {
-        if let Some(e) = frame.error().downcast_ref::<T>() {
-            return Some(e);
-        }
-        frame.children().iter().find_map(walk)
-    }
-    walk(exn.frame())
+    err.frame()
+        .iter()
+        .find_map(|frame| frame.error().downcast_ref::<HttpError>())
+        .map(|http_err| http_err.status)
 }
 
 #[derive(Debug, Display)]

@@ -7,6 +7,7 @@ All significant changes to this project will be documented in this file.
 ### New Features
 
 * Add `Exn::downcast` on bare `Exn` to recover a typed `Exn<E>` without reallocating when the root frame holds `E`.
+* Add `Frame::iter` to traverse a frame and its descendants in pre-order depth-first order.
 
 ### Improvements
 
